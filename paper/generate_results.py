@@ -643,7 +643,7 @@ for k, lab in (("endurant", "Medtronic Endurant"), ("gore_excluder", "Gore Exclu
     fs = sum(len(by[patient(c)]) for c in fp)
     rows.append(f"{lab} & {len(v)} & {', '.join(cells)} & {len(fp)} & {fs} & {sum(c in gt_cases for c in v)} \\\\")
 rows += [r"\midrule", f"Total & {len(first)} & {len(set(used[c] for c in first))} templates & {len(fup_pat)} & {len(fup)} & {len(gt_cases)} \\\\"]
-tabular("table_devices.tex", "lclccc", r"Device (template used) & Patients & Template diameter (patients) & \multicolumn{2}{c}{Follow-up} & Annotated \\ \cmidrule(lr){4-5} & & & Patients & Scans & scans", rows)
+tabular("table_devices.tex", "lclccc", r"\multirow{2}{*}{Device (template used)} & \multirow{2}{*}{Patients} & \multirow{2}{*}{Template diameter (patients)} & \multicolumn{2}{c}{Follow-up} & \multirow{2}{*}{Annotated scans} \\ \cmidrule(lr){4-5} & & & Patients & Scans &", rows)
 if a.devices_only: sys.exit(0)
 ms = lambda x: f"{pad(100 * x.mean())}$\\pm${pad(100 * x.std())}"      # x as a fraction
 def pad(v, width=5):      # fill missing leading digits with invisible zeros, so the numbers and the plus-minus signs line up

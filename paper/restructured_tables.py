@@ -132,8 +132,8 @@ write("merged_table.tex", "lcclcc", [
 # ------------------------------------------------------------------ ablation: the three stages, one table per tolerance (1.5 mm in the text, 2 mm in the appendix)
 for t, name in zip(TOL, ("table_stage_ablation.tex", "table_stage_ablation_2mm.tex")):
     timed = t == TOL[0]
-    lines = [r" & \multicolumn{2}{c}{Manual recall [\%]} & \multicolumn{3}{c}{Strut mask $\mathcal P$ [\%]}" + (" & Time" if timed else "") + r" \\ \cmidrule(lr){2-3}\cmidrule(lr){4-6}",
-             row("Stage", "Observer 1", "Observer 2", "Precision", "Recall", "F1", *(["[min]"] if timed else [])) + r" \midrule"]
+    lines = [r"\multirow{2}{*}{Stage} & \multicolumn{2}{c}{Manual recall [\%]} & \multicolumn{3}{c}{Strut mask $\mathcal P$ [\%]}" + (r" & \multirow{2}{*}{Time [min]}" if timed else "") + r" \\ \cmidrule(lr){2-3}\cmidrule(lr){4-6}",
+             row("", "Observer 1", "Observer 2", "Precision", "Recall", "F1", *([""] if timed else [])) + r" \midrule"]
     for i, s in enumerate(STAGES):
         cells = manual[t, s][:2] + proxy[t, s][:3]
         if s == "Final mesh":

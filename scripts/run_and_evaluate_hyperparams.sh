@@ -144,8 +144,8 @@ def cell(row, k, tol):
     return "\\textbf{" + v + "}" if ready and k == "f1" and row[key + "_mean"] == best[tol] else v
 
 lines = [r"\begin{tabular}{ll|ccc|ccc}\toprule",
-         r"& & \multicolumn{3}{c|}{Tolerance @ 1.5\,mm} & \multicolumn{3}{c}{Tolerance @ 2\,mm} \\ \cmidrule(lr){3-5}\cmidrule(lr){6-8}",
-         r"Changed term & Weight & Precision [\%] & Recall [\%] & F1 [\%] & Precision [\%] & Recall [\%] & F1 [\%] \\ \midrule"]
+         r"\multirow{2}{*}{Changed term} & \multirow{2}{*}{Weight} & \multicolumn{3}{c|}{Tolerance @ 1.5\,mm} & \multicolumn{3}{c}{Tolerance @ 2\,mm} \\ \cmidrule(lr){3-5}\cmidrule(lr){6-8}",
+         r" & & Precision [\%] & Recall [\%] & F1 [\%] & Precision [\%] & Recall [\%] & F1 [\%] \\ \midrule"]
 for row in summary:
     w = row["weight"]
     if w == "none":
