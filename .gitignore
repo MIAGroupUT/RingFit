@@ -1,0 +1,35 @@
+__pycache__/
+*.pyc
+# exported dashboard pages contain patient images
+apps/**/previews/
+# private scan lists and data
+paper_cases.json
+*.nii.gz
+*.pkl
+*.mrk.json
+# internal parameter notes
+PARAMETERS.md
+# defensive: never commit data, templates or results if they end up in this folder
+DATA/
+RESULTS/
+*.nii
+*.obj
+*.npz
+*.vtp
+*.zip
+# defensive: no figures, tables or results
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.pdf
+*.pptx
+*.csv
+*.tsv
+*.xlsx
+*.mp4
+*.npy
+*.h5
+*.pt
+*.pth

@@ -1,0 +1,47 @@
+{
+ "example": "<scan>",
+ "longitudinal": {
+  "L10": [
+   "<first scan>",
+   "<follow-up scan>"
+  ],
+  "L2": [
+   "<first scan>",
+   "<follow-up scan>"
+  ],
+  "L6": [
+   "<first scan>",
+   "<first follow-up scan>",
+   "<second follow-up scan>"
+  ],
+  "L4": [
+   "<first scan>",
+   "<follow-up scan>"
+  ],
+  "L1": [
+   "<first scan>",
+   "<follow-up scan>"
+  ],
+  "L3": [
+   "<first scan>",
+   "<follow-up scan>"
+  ]
+ },
+ "annotated": [
+  [
+   "G4",
+   "<scan>",
+   "endurant_32"
+  ],
+  [
+   "G7",
+   "<scan>",
+   "endurant_32"
+  ],
+  [
+   "G10",
+   "<scan>",
+   "endurant_23"
+  ]
+ ]
+}

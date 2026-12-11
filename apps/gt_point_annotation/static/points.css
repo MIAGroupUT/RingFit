@@ -1,0 +1,30 @@
+.group-controls {
+  padding: 9px 14px;
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.group-controls label, .view-tool { color: var(--mute); font-size: 12px; }
+.view-tool { margin-left: auto; }
+.landmark-list { display: grid; gap: 4px; margin-bottom: 10px; }
+.landmark-list button { width: 100%; text-align: left; font-variant-numeric: tabular-nums; }
+.point-actions { margin-top: 6px; }
+#tab-points .spread { margin-bottom: 8px; }
+#tab-points .spread h2 { margin: 0; }
+.workspace[data-tool="add"] canvas.ct, .workspace[data-tool="move"] canvas.ct { cursor: crosshair; }
+.workspace .case-meta { overflow-wrap: anywhere; }
+#unrolled-pane { flex: 1; margin: 0 9px; }
+#unrolled-pane .wall-controls { margin: 5px 7px 0; }
+#unrolled-arc { flex: 1; min-width: 55px; }
+#unrolled-radius { width: 43px; }
+.workspace:is(.unrolled, :has(#grid[data-layout="3d"])) :is(#mip, label:has(#slab)) { display: none; }
+#unrolled-image { cursor: grab; }
+.workspace #unrolled-image.dragging { cursor: grabbing; }
+.unrolled-help { padding: 5px 9px; font-size: 12px; color: var(--mute); }
+.unrolled-zoom { display: none; }
+.unrolled .unrolled-zoom { display: flex; align-items: center; gap: 5px; }
+.unrolled-zoom button { min-width: 28px; padding-inline: 5px; }
+.unrolled-zoom output { min-width: 4ch; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .group-controls { padding: 4px 10px; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+}

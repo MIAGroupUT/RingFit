@@ -1,0 +1,9 @@
+# Result folders the dashboard loads (one per line, relative to the project folder or absolute). Nothing else is listed.
+# Current all-scans baseline
+RESULTS/stents_automatic_ALL_baseline_oriented_m000
+# Vasculaid NL baseline
+RESULTS/vasculaid_nl_baseline_per_scan_m000
+
+# Uncomment an archived run to review it in the dashboard.
+# BACKUP/results/stents_automatic_ALL_prox6_m000
+# BACKUP/results/stents_automatic_ALL_prox6_oriented_m000

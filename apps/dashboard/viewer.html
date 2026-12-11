@@ -1,0 +1,158 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stent registration review</title>
+<style>
+:root{color-scheme:dark;font:14px/1.45 Inter,"Segoe UI",Arial,sans-serif;--bg:#11171b;--panel:#171e23;--line:#323e46;--fg:#e7edef;--muted:#abb8c0;--mint:#80e1c4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg)}
+main{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(208px,18vw,246px)}
+main.tools-closed{grid-template-columns:minmax(0,1fr)}
+.workspace{min-width:0;padding:0 14px 12px}
+header,.buttons,.cardhead,.branch-controls,.slicefoot{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+header{min-height:75px;justify-content:space-between;padding:12px 0}
+body[data-visit] header{min-height:0;padding:7px 0}
+body[data-visit] header>div:first-child{display:none}
+h1,h2,p{margin:0}
+h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.045em;line-height:1.22;overflow-wrap:anywhere}
+h2{font-size:14px;letter-spacing:-.02em}
+#subtitle,.meta,#review-range,#review-help,footer,#render-note,#planeName{font-size:12px;color:var(--muted)}
+#subtitle{margin-top:3px}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=number]{border:1px solid #39464e;border-radius:5px;background:#20292f;padding:5px 8px;min-height:30px}
+button,select,summary{cursor:pointer}
+button{font-size:13px;font-weight:550}
+button:hover:not(:disabled),select:hover{background:#2c373d;border-color:#71818b}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+input[type=range],input[type=checkbox]{accent-color:var(--mint);cursor:pointer}
+input[type=range]{min-width:0}
+#review-nav{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:1px solid var(--line);border-radius:6px;background:#151d22}
+#review-nav button{border-color:transparent;background:transparent;color:var(--muted);padding:4px 10px}
+#review-nav [aria-pressed=true]{background:#284039;border-color:#53776b;color:#c6ffeb}
+.branch-controls{margin:10px 0;gap:6px}
+.branch-controls label{display:flex;align-items:center;gap:6px}
+.branch-controls label,.mode-label{font-size:12px;color:var(--muted)}
+select{font-size:13px;color:var(--fg);max-width:100%}
+#review-depth{flex:1;max-width:320px;min-width:45px}
+#review-prev,#review-next{min-width:30px;padding:4px 7px;white-space:nowrap}
+#review-position{font:12px/1.4 ui-monospace,monospace;color:#c0d6ce}
+#review-images,.grid{margin-top:10px}
+.review-pair,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body[data-paired] .review-pair{grid-template-columns:minmax(0,1fr)}
+body[data-paired] .review-pair figure:first-child{display:none}
+figure,.card{margin:0;min-width:0;overflow:hidden;background:#090f12;border:1px solid var(--line);border-radius:6px}
+figure{display:flex;flex-direction:column;align-items:center}
+figcaption,.cardhead{width:100%;background:#1b242a;border-bottom:1px solid var(--line);padding:6px 10px;font-size:12px;font-weight:600;text-align:left}
+figcaption::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#acb9c0}
+figure:nth-child(2) figcaption::before{background:#ff9468}
+main:has(#review-source option[value=mask]:checked) figure:nth-child(2) figcaption::before{background:#4de0dd}
+.review-pair canvas{display:block;height:auto;cursor:crosshair;margin:auto}
+#wall-pair canvas{touch-action:pan-y;cursor:grab;width:min(100%,calc(var(--fit,55vh) * var(--ratio,2)));aspect-ratio:var(--ratio,2)}
+#slice-pair canvas{width:min(100%,calc(var(--fit,55vh) * var(--slice-ratio,1)));aspect-ratio:var(--slice-ratio,1)}
+#review-range{padding:5px 2px 8px}
+#gt-toggle[aria-pressed=true]{background:#ffe066;border-color:#ffe066;color:#2a2400}
+#gt-bar{margin-bottom:6px}
+.gt-limit{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;font-size:12px}
+.gt-limit b{margin-right:4px}
+.gt-limit button{min-height:26px;padding:2px 10px}
+.gt-limit button[aria-pressed=true]{background:#ffe066;border-color:#ffe066;color:#2a2400}
+.gt-limit label{display:flex;align-items:center;gap:5px;color:var(--muted)}
+.gt-limit input{width:66px;min-height:26px;padding:2px 6px}
+.gt-cards{display:flex;flex-wrap:wrap;gap:8px}
+.gt-card{flex:0 1 470px;min-width:270px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#1b242a}
+.gt-who{font-size:12px;color:var(--muted)}
+.gt-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 7px}
+.gt-number{cursor:help}
+.gt-number b{display:block;font-size:22px;line-height:1.15;color:#fff;white-space:nowrap}
+.gt-number span{font-size:11px;color:var(--muted)}
+.gt-split{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:1px}
+.gt-split i{flex-basis:0}
+.gt-key{display:flex;flex-wrap:wrap;gap:3px 16px;margin-top:5px;font-size:12px}
+.gt-key i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:50%}
+.gt-note{margin-top:4px;font-size:11px;color:var(--muted)}
+#review-help{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;padding:8px 1px}
+#loading,#status:not(:empty){padding:8px 0;color:#e1ba7b}
+#inspector{min-width:0;border-left:1px solid var(--line);background:var(--panel)}
+.inspector-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);height:46px;padding:0 13px}
+.inspector-head h2{font-size:15px;white-space:nowrap}
+.inspector-head button{background:transparent;border-color:transparent;font-size:20px;padding:0 5px}
+.review-tools,.bar,.source-group,#review-band{padding:14px 13px;border-bottom:1px solid var(--line)}
+.review-tools,.bar,.bar .buttons,.layers{display:grid;gap:12px}
+.review-tools label,.bar .buttons label,#review-band label{display:grid;gap:4px;color:var(--muted);font-size:12px}
+.review-tools select,.review-tools input:not([type=checkbox]),.bar .buttons input,.bar .buttons select,#review-band input{width:100%;margin-inline:0}
+#review-band summary,.source-group summary{font-size:13px;font-weight:600}
+#review-band label,.meta{margin-top:8px}
+.meta{overflow-wrap:anywhere;font:11px/1.6 ui-monospace,monospace}
+main:not([data-view=classic]) .bar{display:none}
+.layers{gap:5px}
+.layers label{font-size:13px;cursor:pointer}
+.layers label:has(input:disabled){opacity:.5}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 5px}
+.card{display:flex;flex-direction:column}
+.cardhead{justify-content:space-between;min-height:43px}
+.mode-label{display:flex;align-items:center;gap:5px}
+.stage,.slice{height:clamp(245px,48vh,660px);position:relative;min-height:0}
+.stage canvas,.slice canvas{display:block}
+.slice canvas{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.corner{position:absolute;z-index:1;top:6px;left:8px;background:#111a1ebd;color:#cbd6db;pointer-events:none;font:11px monospace;padding:3px}
+footer{border-top:1px solid var(--line);margin-top:auto;padding:7px 10px}
+.slicefoot input{flex:1;min-width:55px}
+.ct-layers{display:flex;flex-wrap:wrap;gap:6px 11px;padding:6px 9px}
+.ct-control{font-size:12px}
+.ct-control input{accent-color:var(--ink)}
+.ct-alpha{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.ct-alpha input{width:68px}
+#key{line-height:1.6}
+@media(max-width:800px){
+ main{display:block}
+ #inspector{position:fixed;inset:0 0 0 auto;width:min(268px,90vw);z-index:3;overflow:auto;box-shadow:-5px 0 20px #0007}
+ .workspace{padding:0 9px 10px}
+}
+@media(max-width:560px){
+ header{gap:5px}
+ .grid{grid-template-columns:1fr}
+ .branch-controls{flex-wrap:wrap}
+ #review-nav button{padding-inline:7px}
+ .review-pair{gap:4px}
+ figcaption{font-size:11px;padding:5px}
+ #review-help{font-size:11px}
+}
+</style>
+<main><section class="workspace"><header><div><h1 id="name">Loading registration…</h1><p id="subtitle"></p></div><div class="buttons"><button id="gt-toggle" aria-pressed="false" hidden>Crown GT</button><button id="reset">Reset view</button><button id="snapshot">Export PNG</button><button id="tools-toggle" aria-controls="inspector" aria-expanded="true">Display</button></div></header>
+<div id="gt-bar" hidden></div><p role="status" id="loading">Loading CT and registered mesh…</p><nav id="review-nav" aria-label="Review views"></nav>
+<div class="branch-controls" id="review-controls"><label id="branch-label">Branch <select id="review-branch">
+<option value="trunk">Main body</option><option value="left">Left leg</option><option value="right">Right leg</option></select></label>
+<button id="review-prev" aria-label="Previous position">−</button><input type="range" id="review-depth" aria-label="Review position"><button id="review-next" aria-label="Next position">+</button>
+<output id="review-position"></output><button id="face-section" hidden>Face section</button><button id="review-marker" hidden>Go to marker</button>
+</div>
+<section id="review-images"><div id="wall-pair" class="review-pair"><figure><figcaption>Unrolled CT · full circumference</figcaption><canvas id="wall-raw" tabindex="0"></canvas></figure><figure><figcaption id="wall-caption"></figcaption><canvas id="wall-overlay" tabindex="0"></canvas></figure></div>
+<div id="review-range"></div><div id="slice-pair" class="review-pair"><figure><figcaption id="slice-caption"></figcaption><canvas id="review-raw" tabindex="0"></canvas></figure><figure><figcaption id="overlay-caption"></figcaption><canvas id="review-overlay" tabindex="0"></canvas></figure></div>
+<p id="review-help"><span id="review-hint"></span><span id="review-orientation"></span></p></section>
+<div id="classic"><div class="grid"><section class="card"><div class="cardhead"><h2>Strut alignment</h2><span id="render-note"></span><label class="mode-label">3D view <select id="mode"><option value="distance">Distance to Step 05</option><option value="follow-up" hidden disabled>Distance to paired visit</option><option value="overlay">Surface overlay</option></select></label></div><div class="stage" id="stage"><span class="corner" id="viewdir"></span></div><div id="key" aria-live="polite" style="padding:8px 16px;color:#d5e4e6;font-size:13px"><div id="distance-description">Mesh to nearest Step 05 strut voxel center</div><div id="distance-scale"><span style="display:inline-block;width:140px;height:8px;background:linear-gradient(to right,#46d4c0,#ffce68,#ff546b)"></span>　<span id="distance-range">0 · 1.5 · ≥3 mm</span></div></div><footer>Drag to rotate · Scroll to zoom · Right-drag to pan</footer></section>
+<section class="card"><div class="cardhead"><label class="mode-label">CT plane <select id="scene-plane"><option value="branch">Centerline CT</option><option value="axial">Axial</option></select></label><span id="planeName"></span></div><div class="ct-layers" role="group" aria-label="CT slice overlays"><div class="ct-control" style="--ink:#ff9468"><label style="--ink:#ff9468"><input type="checkbox" id="ct-template" checked>Registered mesh</label><div class="ct-alpha"><input type="range" id="ct-template-opacity" aria-label="Template contour opacity" min="0" max="100" value="100"><output for="ct-template-opacity" id="ct-template-value">100%</output></div></div><div class="ct-control" style="--ink:#4de0dd"><label style="--ink:#4de0dd"><input type="checkbox" id="ct-mask">Step 05 mask</label><div class="ct-alpha"><input type="range" id="ct-mask-opacity" aria-label="Strut mask opacity" min="0" max="100" value="33"><output for="ct-mask-opacity" id="ct-mask-value">33%</output></div></div></div><div class="slice"><canvas id="slice"></canvas></div><footer class="slicefoot"><label for="depth">Slice position</label><output id="position"></output><input id="depth" type="range" min="0" step="1"></footer></section></div></div><p id="status" role="status"></p></section><aside id="inspector"><div class="inspector-head"><h2>Display settings</h2><button id="tools-close" aria-label="Close display settings">×</button></div><div class="review-tools" id="review-tools"><label>Overlay <select id="review-source">
+<option value="mesh">Registered mesh</option><option value="mask">Step 05 mask</option></select></label>
+<label>Opacity <input type="range" id="review-alpha" min="0" max="100" value="78"></label>
+<label id="span-label">Span <select id="review-span"><option value="section">46 mm section</option><option value="full">Full branch</option></select></label>
+<label id="field-label">Field of view (mm) <select id="review-field"><option>40</option><option selected>60</option><option>90</option></select></label></div>
+<div class="review-tools" id="gt-tools" hidden><label>Crown GT observer <select id="gt-observer"></select></label>
+<label class="gt-check"><span><input type="checkbox" id="gt-labels" checked> Print the distance (mm) next to each point</span></label>
+<label id="gt-depth-label">Show in CT slices within (mm of the plane) <input id="gt-depth" type="number" min="0.25" max="10" step="0.25" value="1.5"></label></div>
+<details id="review-band"><summary>Wall sampling</summary><label>Radial offset (mm) <input id="radial-offset" type="number" min="-12" max="12" value="0"></label>
+<label>Band half-width (mm) <input id="half-band" type="number" min="1" max="12" value="4"></label></details><div class="bar"><div class="layers" id="layers"></div><div class="buttons"><label>3D mask opacity <input id="opacity" type="range" min="5" max="100" value="26"></label><label>CT window <select id="window"><option value="-500,1500" selected>Metal · W2000 L500</option><option value="-200,1200">Vascular</option><option value="0,2400">Wide metal</option><option value="-150,350">Soft tissue</option></select></label></div></div>
+<details class="source-group"><summary>Source files</summary><p class="meta" id="source"></p></details></aside></main><script>
+const narrowViewer=matchMedia('(max-width:800px)');
+const displayPanel=document.getElementById('inspector'),displayToggle=document.getElementById('tools-toggle');
+function showDisplay(open){
+  displayPanel.hidden=!open;
+  displayToggle.setAttribute('aria-expanded',String(open));
+  document.querySelector('main').classList.toggle('tools-closed',!open);
+}
+displayToggle.onclick=()=>{showDisplay(displayPanel.hidden);if(narrowViewer.matches&&!displayPanel.hidden)document.getElementById('tools-close').focus()};
+function closeDisplay(){showDisplay(false);displayToggle.focus()}
+document.getElementById('tools-close').onclick=closeDisplay;
+displayPanel.addEventListener('keydown',event=>{if(event.key==='Escape')closeDisplay()});
+showDisplay(!narrowViewer.matches);
+narrowViewer.addEventListener('change',()=>showDisplay(!narrowViewer.matches));
+</script>
+<script id="data" type="application/octet-stream">
+PACKED_CASE
+</script><script>/*BUNDLE*/</script></html>

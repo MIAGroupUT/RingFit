@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12181c">
+  <title>Point Annotator</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/points.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><span class="brandmark" aria-hidden="true">⌁</span> Point Annotator</div>
+  <span class="workspace-title">Annotation workspace</span>
+  <div class="bar-actions">
+    <span id="save-state" role="status">Opening workspace</span>
+    <button id="help-open" aria-label="Help and shortcuts">?</button>
+    <button id="save" disabled>Save GT <kbd>⌘/Ctrl S</kbd></button>
+    <button id="done" class="primary" disabled>Mark done <span aria-hidden="true">✓</span></button>
+  </div>
+</header>
+<main>
+  <aside id="queue">
+    <div class="rail-title"><h2>Case queue</h2><button id="collapse" aria-label="Collapse case queue">‹</button></div>
+    <div class="queue-tools">
+      <div class="progress-text"><strong id="progress-label">Loading cases</strong><span id="progress-percent"></span></div>
+      <progress id="progress" max="1" value="0"></progress>
+      <input type="search" id="search" placeholder="Search cases…" aria-label="Search cases">
+      <select id="filter" aria-label="Filter cases">
+        <option value="">All statuses</option><option>todo</option><option>in progress</option><option>done</option>
+      </select>
+    </div>
+    <div id="case-list" aria-label="Cases"></div>
+    <div class="queue-foot"><button id="next-unfinished">Next unfinished <kbd>N</kbd></button></div>
+  </aside>
+  <section class="workspace">
+    <div class="case-head">
+      <button id="expand" hidden aria-label="Show case queue">☰</button>
+      <div><div class="eyebrow">Active case</div><h1 id="case-name">Loading scans…</h1></div>
+      <span id="case-status" class="status"></span>
+      <div class="case-meta"><span id="template"></span><span id="observer"></span></div>
+    </div>
+    <div class="viewport-grid" id="grid" aria-label="Linked CT views and 3D landmarks"></div>
+    <section id="unrolled-pane" class="viewport" aria-label="Unrolled CT" hidden>
+      <div class="view-head"><h3>Unrolled CT · radial maximum</h3><span id="unrolled-range" class="readout"></span></div>
+      <div class="wall-controls">
+        <label>Branch <select id="unrolled-branch"><option value="trunk">Main body</option><option value="left">Left limb</option><option value="right">Right limb</option></select></label>
+        <label>Extent <select id="unrolled-extent"><option value="46">46 mm section</option><option value="full">Full branch</option></select></label>
+        <label for="unrolled-arc">Section</label><input id="unrolled-arc" type="range" min="0" max="100" step="any" aria-label="Section along branch">
+        <label>Radial offset <input id="unrolled-radius" type="number" min="-10" max="10" step="1" value="0"> mm</label>
+      </div>
+      <canvas id="unrolled-image" class="ct" aria-label="Click a feature on the unrolled CT"></canvas>
+      <p class="unrolled-help">Scroll or drag to pan. Ctrl/Cmd-scroll or − / + to zoom.</p>
+    </section>
+    <div class="view-controls">
+      <button id="mip" aria-pressed="false">Slab MIP <kbd>M</kbd></button>
+      <label>Slab <input id="slab" type="number" value="7" min="1" max="15" aria-label="Slab thickness in millimetres"> mm</label>
+      <select id="preset" aria-label="CT window preset">
+        <option value="metal">Metal · W2000 L500</option><option value="soft">Soft tissue · W400 L50</option>
+        <option value="custom">Custom window</option>
+      </select>
+      <button id="unroll-open" aria-pressed="false">Unrolled CT</button>
+      <div class="unrolled-zoom" role="group" aria-label="Unrolled CT zoom">
+        <button id="unrolled-zoom-out" aria-label="Zoom out">−</button>
+        <output id="unrolled-zoom-value" aria-label="Zoom level">100%</output>
+        <button id="unrolled-zoom-in" aria-label="Zoom in">+</button>
+      </div>
+      <button id="fit">Fit</button>
+      <button id="proximal">Go proximal</button>
+      <span id="active-tool" class="view-tool"></span>
+    </div>
+    <div class="message" id="message" role="status">Reading the case list…</div>
+  </section>
+  <aside id="inspector">
+    <div class="tabs" role="tablist" aria-label="Inspector">
+      <button role="tab" aria-selected="true" aria-controls="tab-points" data-tab="points">Points</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-layers" data-tab="layers">Layers</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-case" data-tab="case">Case</button>
+    </div>
+    <div class="group-controls">
+      <label for="group">Landmark group</label>
+      <select id="group"></select>
+    </div>
+    <div class="tab-body" id="tab-points" role="tabpanel">
+      <section>
+        <h2>Place points</h2>
+        <div class="tool-grid">
+          <button id="place" aria-pressed="true">Add points <kbd>P</kbd></button>
+          <button id="navigate" aria-pressed="false">Navigate <kbd>V</kbd></button>
+        </div>
+        <p>Click a crown or ring apex. Use Linked CT to check the slice location.</p>
+        <div class="history">
+          <button id="undo" disabled>Undo</button>
+          <button id="redo" disabled>Redo</button>
+        </div>
+      </section>
+      <section>
+        <div class="spread"><h2>Confirmed points</h2><output id="point-count">0</output></div>
+        <div id="point-list" class="landmark-list"></div>
+        <div class="pair point-actions">
+          <button id="move" disabled>Move selected</button>
+          <button id="delete" disabled>Delete selected</button>
+        </div>
+      </section>
+    </div>
+    <div class="tab-body" id="tab-layers" role="tabpanel" hidden>
+      <section>
+        <h2>Display</h2>
+        <label class="check"><input id="show-points" type="checkbox" checked> Landmark points</label>
+        <label class="check"><input id="show-other" type="checkbox" checked> Other groups</label>
+        <label class="check"><input id="show-labels" type="checkbox"> Point names</label>
+        <label class="check"><input id="show-lines" type="checkbox"> Centerline guides</label>
+        <label class="check"><input id="show-axial" type="checkbox" checked> Axial CT in 3D</label>
+      </section>
+      <section>
+        <h2>CT window</h2>
+        <label>Window (HU) <input id="window" type="number" min="1" max="20000" value="2000"></label>
+        <label>Level (HU) <input id="level" type="number" min="-12000" max="12000" value="500"></label>
+      </section>
+    </div>
+    <div class="tab-body" id="tab-case" role="tabpanel" hidden>
+      <section>
+        <h2>Scan</h2><dl id="geometry"></dl>
+      </section>
+      <section>
+        <h2>Jump to region</h2>
+        <div id="landmarks"></div>
+      </section>
+    </div>
+  </aside>
+</main>
+<dialog id="help">
+  <div class="dialog-head"><h2>Point annotation shortcuts</h2><form method="dialog"><button>Close</button></form></div>
+  <p>In Unrolled CT, scroll or drag to pan. Horizontal motion wraps around the stent, and vertical motion follows the branch. Shift-scroll pans sideways with a mouse wheel. Use Ctrl/Cmd-scroll or − and + to zoom, and Fit to reset the magnification and horizontal position.</p>
+  <p>A click on unrolled CT picks the native voxel at the radial peak. Switch to Linked CT to inspect its depth. In linked planes, scroll to change slices, Ctrl/Cmd-scroll to zoom, and Alt-drag to pan.</p>
+  <p>In 3D, scroll through the linked axial slices, Ctrl/Cmd-scroll to zoom, and drag to rotate. Click a point to locate it in CT. Turn off Axial CT in 3D in Layers for a points-only view.</p>
+  <p>In Linked CT, Slab MIP places a point at the brightest slice along the clicked ray. Use a single slice when structures overlap.</p>
+  <div id="shortcuts">
+    <div><kbd>P / V</kbd><span>Add points / navigate</span></div>
+    <div><kbd>↑ / ↓</kbd><span>Step through linked CT slices</span></div>
+    <div><kbd>M</kbd><span>Toggle slab MIP</span></div>
+    <div><kbd>Ctrl/Cmd S</kbd><span>Save confirmed points</span></div>
+    <div><kbd>Ctrl/Cmd Z / Shift Z</kbd><span>Undo / redo current group</span></div>
+    <div><kbd>J / K / N</kbd><span>Previous / next / next unfinished case</span></div>
+  </div>
+</dialog>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
