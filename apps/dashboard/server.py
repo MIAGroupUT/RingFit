@@ -109,13 +109,21 @@ def run_dirs():
     return [p for p in paths if p.is_dir()]
 
 
+def non_study_scans():
+    """Scans that are not study cases, listed in a local file next to the data; the dashboard shows study cases only."""
+    path = DATA / "non_study_scans.csv"
+    if not path.is_file():
+        return set()
+    return {line.split(",")[0] for line in path.read_text().splitlines()[1:] if line}
+
+
 def catalog():
-    entries = {}
+    entries, skip = {}, non_study_scans()
     for run in run_dirs():
         for stage, (folder, name) in STAGES.items():
             for mesh in sorted(run.glob(f"*/{folder}/*/{name}")):
                 case = mesh.parents[2]
-                if all((case / f).is_file() for f in VOLUMES):
+                if case.name not in skip and all((case / f).is_file() for f in VOLUMES):
                     entries[(run.name, case.name, mesh.parent.name, stage)] = mesh
     return entries
 
@@ -125,13 +133,13 @@ def patients(runs, entries):
     ready = defaultdict(set)
     for run, scan, _, _ in entries:
         ready[run].add(scan)
-    groups = {}
+    groups, skip = {}, non_study_scans()
     for run in runs:
         scans = ready[run.name].copy()
         scans.update(p.name for root in (run, run / "prepared") if root.is_dir()
                      for p in root.iterdir() if p.is_dir())
         dated = defaultdict(list)
-        for scan in sorted(scans):
+        for scan in sorted(scans - skip):
             match = DATED_SCAN.match(scan)
             if not match:
                 continue
